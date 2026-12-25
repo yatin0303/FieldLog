@@ -17,7 +17,7 @@ struct MainTabView: View {
             .tag(Destination.home)
 
             NavigationStack {
-                Text("Today's Visits")
+                TodayVisitsView { selected = .home }
             }
             .tabItem { Label("Today's Visits", systemImage: "list.bullet.rectangle") }
             .tag(Destination.visits)
