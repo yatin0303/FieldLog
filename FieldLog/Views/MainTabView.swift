@@ -22,11 +22,10 @@ struct MainTabView: View {
             .tabItem { Label("Today's Visits", systemImage: "list.bullet.rectangle") }
             .tag(Destination.visits)
 
-            NavigationStack {
-                Text("Settings")
-            }
-            .tabItem { Label("Settings", systemImage: "gearshape.fill") }
-            .tag(Destination.settings)
+            NavigationStack { SettingsView() }
+                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                .badge(store.outstanding.filter(\.failed).count)
+                .tag(Destination.settings)
         }
         .onChange(of: phase, initial: true) { _, phase in
             if phase != .inactive { sync.setActive(phase == .active) }
