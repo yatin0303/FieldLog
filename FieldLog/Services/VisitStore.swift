@@ -13,8 +13,8 @@ final class VisitStore {
     private(set) var day = Date.now
     var errorMessage: String?
 
-    init() throws {
-        container = try ModelContainer(for: Visit.self)
+    init(configuration: ModelConfiguration = ModelConfiguration()) throws {
+        container = try ModelContainer(for: Visit.self, configurations: configuration)
         context = ModelContext(container)
         context.autosaveEnabled = false
         try load()

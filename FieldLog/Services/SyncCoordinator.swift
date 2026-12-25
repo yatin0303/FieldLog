@@ -7,8 +7,8 @@ import Observation
 final class SyncCoordinator {
     private let store: VisitStore
     private let api: any VisitAPI
-    private let monitor = NWPathMonitor()
-    private let delays: [TimeInterval] = [2, 4, 8]
+    private let monitor: NWPathMonitor?
+    private let delays: [TimeInterval]
     private var connected = false
     private var active = false
     @ObservationIgnored private var wakeUp: Task<Void, Never>?
@@ -17,7 +17,7 @@ final class SyncCoordinator {
     private(set) var progressError: String?
 
     #if DEBUG
-    var simulateOffline = UserDefaults.standard.bool(forKey: "simulateOffline") {
+    var simulateOffline: Bool {
         didSet {
             UserDefaults.standard.set(simulateOffline, forKey: "simulateOffline")
             schedule()
@@ -35,17 +35,32 @@ final class SyncCoordinator {
         #endif
     }
 
-    init(store: VisitStore, api: any VisitAPI = MockVisitAPI()) {
+    init(
+        store: VisitStore,
+        api: any VisitAPI = MockVisitAPI(),
+        monitor: NWPathMonitor? = NWPathMonitor(),
+        retryDelays: [TimeInterval] = [2, 4, 8]
+    ) {
         self.store = store
         self.api = api
+        self.monitor = monitor
+        self.delays = retryDelays
+        #if DEBUG
+        simulateOffline = monitor != nil && UserDefaults.standard.bool(forKey: "simulateOffline")
+        #endif
+        guard let monitor else { return }
         monitor.pathUpdateHandler = { [weak self] path in
             let available = path.status == .satisfied
             Task { @MainActor in
-                self?.connected = available
-                self?.schedule()
+                self?.setConnected(available)
             }
         }
         monitor.start(queue: DispatchQueue(label: "FieldLog.Connectivity"))
+    }
+
+    func setConnected(_ available: Bool) {
+        connected = available
+        schedule()
     }
 
     func setActive(_ isActive: Bool) {
