@@ -5,6 +5,8 @@ import Observation
 @MainActor
 @Observable
 final class VisitStore {
+    private enum SaveError: Error { case visitNotFound }
+
     private let container: ModelContainer
     private let context: ModelContext
     private(set) var today: [Visit] = []
@@ -54,8 +56,16 @@ final class VisitStore {
     }
 
     func insert(_ visit: Visit) throws {
+        let id = visit.id
         context.insert(visit)
         try commit()
+        guard try containsVisit(id: id) else { throw SaveError.visitNotFound }
+    }
+
+    func containsVisit(id: UUID) throws -> Bool {
+        // Check the persistent store independently of the writing context's cached models.
+        let query = FetchDescriptor<Visit>(predicate: #Predicate { $0.id == id })
+        return try ModelContext(container).fetchCount(query) > 0
     }
 
     func commit() throws {

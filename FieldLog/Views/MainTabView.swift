@@ -7,17 +7,23 @@ struct MainTabView: View {
     @Environment(SyncCoordinator.self) private var sync
     @Environment(\.scenePhase) private var phase
     @State private var selected = Destination.home
+    @State private var visitsListID = UUID()
 
     var body: some View {
         TabView(selection: $selected) {
             NavigationStack {
-                HomeView { selected = .visits }
+                HomeView {
+                    // Open the full day from the summary, keeping normal tab switches stateful.
+                    visitsListID = UUID()
+                    selected = .visits
+                }
             }
             .tabItem { Label("Home", systemImage: "house.fill") }
             .tag(Destination.home)
 
             NavigationStack {
                 TodayVisitsView { selected = .home }
+                    .id(visitsListID)
             }
             .tabItem { Label("Today's Visits", systemImage: "list.bullet.rectangle") }
             .tag(Destination.visits)
