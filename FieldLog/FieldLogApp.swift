@@ -12,6 +12,7 @@ struct FieldLogApp: App {
                 MainTabView()
                     .environment(store)
                     .environment(sync)
+                    .tint(.lagoonTint)
             } else if unableToOpen {
                 ContentUnavailableView {
                     Label("Can't open visits", systemImage: "externaldrive.badge.exclamationmark")
