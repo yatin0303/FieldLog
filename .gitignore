@@ -1,0 +1,12 @@
+# Xcode build results and personal settings
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# macOS
+.DS_Store
+
+# Local planning notes
+/docs/PLAN.md
