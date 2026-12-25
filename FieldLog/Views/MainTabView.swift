@@ -11,7 +11,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selected) {
             NavigationStack {
-                HomeView()
+                HomeView { selected = .visits }
             }
             .tabItem { Label("Home", systemImage: "house.fill") }
             .tag(Destination.home)

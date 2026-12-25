@@ -10,6 +10,7 @@ struct TodayVisitsView: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if store.today.isEmpty {
                     VStack(spacing: 12) {
+                        Storefront().frame(width: 170)
                         Text("No visits yet").font(.title2.bold())
                         Text("Visits you log today will appear here.")
                             .font(.subheadline).foregroundStyle(.secondary)

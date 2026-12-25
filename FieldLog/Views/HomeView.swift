@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    let showToday: () -> Void
     @Environment(VisitStore.self) private var store
     @Environment(SyncCoordinator.self) private var sync
     @State private var model = HomeViewModel()
@@ -25,6 +26,8 @@ struct HomeView: View {
                             }
                     }
                 }
+                Button(action: showToday) { DailySummary() }
+                    .buttonStyle(.plain)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Shop name \(Text("*").foregroundStyle(Color.warning))")
                         .font(.subheadline.weight(.semibold))
@@ -92,6 +95,48 @@ struct HomeView: View {
         model.save(in: store, sync: sync)
         showSaved = previous != model.savedID
         if showSaved { AccessibilityNotification.Announcement("Visit saved successfully").post() }
+    }
+}
+
+private struct DailySummary: View {
+    @Environment(VisitStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                progress.fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                Storefront().frame(minWidth: 88, idealWidth: 88, maxWidth: 132)
+            }
+            progress
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18).padding(.vertical, 12)
+        .foregroundStyle(.white)
+        .background(Color.lagoon, in: .rect(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Open today's visits")
+    }
+
+    private var progress: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: 11))
+        return layout {
+            metric("Visits", count: store.today.count)
+            Divider().overlay(.white.opacity(0.34))
+            metric("Orders", count: store.today.filter { $0.outcome == .order }.count)
+            Divider().overlay(.white.opacity(0.34))
+            metric("Follow-ups", count: store.today.filter { $0.outcome == .followUp }.count)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func metric(_ label: String, count: Int) -> some View {
+        VStack(spacing: 2) {
+            Text(count, format: .number).font(.title.bold()).monospacedDigit()
+            Text(label).font(.footnote.weight(.medium))
+        }
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
     }
 }
 
