@@ -19,6 +19,7 @@ struct HomeView: View {
                     if model.hasChanges {
                         Button("Discard") { confirmingDiscard = true }
                             .font(.subheadline)
+                            .disabled(model.loadingPhoto)
                             .confirmationDialog("Discard this visit?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
                                 Button("Discard draft", role: .destructive, action: model.discardDraft)
                             }
@@ -42,6 +43,7 @@ struct HomeView: View {
                         .lineLimit(2...5).focused($editing)
                         .padding(13).panel()
                 }
+                ShopPhotoPicker(model: model)
                 Button("Save visit", action: save)
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!model.canSave)
